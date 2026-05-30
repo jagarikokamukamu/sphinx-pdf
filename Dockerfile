@@ -24,9 +24,10 @@ RUN fc-cache -fv
 # just タスクランナーのインストール
 RUN curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh | bash -s -- --to /usr/local/bin
 
-# uv パッケージマネージャーのインストール
-RUN pip install --no-cache-dir uv
+# uv パッケージマネージャーのインストール (公式イメージからバイナリのみをコピー)
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
-# requirements.txt をコピーして uv を使用してシステム領域にパッケージをインストール
-COPY requirements.txt /tmp/requirements.txt
-RUN uv pip install --system --no-cache -r /tmp/requirements.txt
+# プロジェクトの依存関係をコピーして同期
+WORKDIR /workspace
+COPY pyproject.toml uv.lock ./
+RUN uv sync --system --frozen
