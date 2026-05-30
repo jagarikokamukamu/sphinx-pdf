@@ -1,0 +1,21 @@
+# Sphinx ビルド生成物
+docs/build/
+
+# Python 仮想環境および依存関係キャッシュ
+.venv/
+.uv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# エディタおよびOS一時ファイル
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.bak
+*.tmp

@@ -1,0 +1,24 @@
+{
+  "name": "Sphinx Markdown PDF Developer Container",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": ".."
+  },
+  "containerEnv": {
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C.UTF-8"
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "python.defaultInterpreterPath": "/usr/local/bin/python"
+      },
+      "extensions": [
+        "ms-python.python",
+        "lextudio.sphinx",
+        "executablebookproject.myst-highlight"
+      ]
+    }
+  },
+  "postCreateCommand": "just --version"
+}
