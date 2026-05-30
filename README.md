@@ -32,58 +32,40 @@
 
 ## 使用方法
 
-### 1. 開発コンテナの起動 (VS Code推奨)
+本環境は、VS Code の「Dev Containers」拡張機能を使用した開発コンテナ内での利用を想定しています。
+
+### 1. 開発コンテナの起動
 
 1. 本プロジェクトフォルダーを VS Code で開きます。
-2. 左下の `><` (リモート) ボタンをクリックするか、`F1` キーを押してコマンドパレットを開きます。
-3. `Dev Containers: Reopen in Container`（コンテナで再度開く）を選択します。
-4. コンテナのビルドと起動が自動的に行われます。コンテナ内には `just`、`uv`、`sphinx`、`chromium` および日本語フォントが最初からセットアップされています。
+2. コマンドパレット (`F1` キー) を開き、`Dev Containers: Reopen in Container` を選択します。
+3. コンテナのビルドと起動が自動的に行われます。コンテナ内には `just`、`uv`、`sphinx`、`chromium` および日本語フォントが自動でセットアップされます。
 
-### 2. コマンドラインでのビルド (just の使用)
+### 2. ドキュメントのビルド
 
-コンテナ内のターミナルで以下の `just` コマンドを実行してビルドを行います。
+コンテナ内のターミナルで以下の `just` タスクを実行してビルドを行います。
 
-- **PDFドキュメントのビルド**:
+- **PDFのビルド**:
   ```bash
   just pdf
   ```
   生成先: `docs/build/latex/sphinxmarkdownpdf.pdf`
   ※ `sphinx-build` の実行過程で、独自のローカルプラグインが自動的に SVG を PDF 変換し、LaTeX 内の参照解決を行います。
   
-- **HTMLドキュメントのビルド**:
+- **HTMLのビルド**:
   ```bash
   just html
   ```
   生成先: `docs/build/html/index.html`
 
-- **両方ビルド**:
+- **PDFおよびHTMLの両方をビルド**:
   ```bash
   just all
   ```
 
-- **ビルド生成物のクリーンアップ**:
+- **ビルド生成物の削除（クリーンアップ）**:
   ```bash
   just clean
   ```
-
-### 3. コンテナ外 (ローカル) からのワンライナー実行
-
-VS Code 開発コンテナを立ち上げずに、ホスト側の PowerShell / ターミナルから直接 Docker を使ってビルドを行うことも可能です。
-
-1. **Docker イメージのビルド** (初回および `requirements.txt`/`Dockerfile` 変更時):
-   ```bash
-   docker build -t local-sphinx-latexpdf .
-   ```
-
-2. **PDFのビルド実行**:
-   ```powershell
-   docker run --rm -v "${PWD}:/workspace" -w /workspace local-sphinx-latexpdf just pdf
-   ```
-
-3. **HTMLのビルド実行**:
-   ```powershell
-   docker run --rm -v "${PWD}:/workspace" -w /workspace local-sphinx-latexpdf just html
-   ```
 
 ---
 
