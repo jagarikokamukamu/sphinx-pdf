@@ -2,7 +2,7 @@
 
 `sphinxdoc/sphinx-latexpdf` Dockerイメージを使用した、Markdown（MyST-Parser）による日本語 PDF および HTML 構築環境へようこそ。
 
-本環境は開発コンテナ（Dev Container）として定義されており、`just` コマンドを通じてビルドタスクを容易に実行することができます。
+本環境では、`just` コマンドを通じて PDF や HTML のビルドタスクを容易に実行することができます。
 
 ```{toctree}
 :maxdepth: 2
