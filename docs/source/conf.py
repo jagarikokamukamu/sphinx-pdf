@@ -25,6 +25,7 @@ extensions = [
 myst_enable_extensions = [
     "dollarmath",  # $ や $$ による数式記述
     "amsmath",  # LaTeX 数式環境（\begin{equation}等）
+    "colon_fence",  # コロンを使用したコードブロック
 ]
 
 templates_path = ["_templates"]
