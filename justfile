@@ -20,7 +20,7 @@ pdf:
 
 # HTML ドキュメントをビルド
 html:
-    sphinx-build -M html {{source_dir}} {{build_dir}}
+    sphinx-build -M singlehtml {{source_dir}} {{build_dir}}
 
 # PDF および HTML の両方をビルド
 all: pdf html

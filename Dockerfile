@@ -30,4 +30,4 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 # プロジェクトの依存関係をコピーして同期
 WORKDIR /workspace
 COPY pyproject.toml uv.lock ./
-RUN uv sync --system --frozen
+RUN uv sync

@@ -49,6 +49,7 @@ latex_docclass = {
 
 # LaTeX 生成時の各種パラメータ設定
 latex_elements = {
+    'sphinxsetup': 'verbatimwrapslines=true, verbatimwithframe=false',
     "papersize": "a4paper",
     "pointsize": "10pt",
     # jsbook クラスに uplatex オプションを渡してエラーを回避
