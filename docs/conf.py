@@ -18,6 +18,14 @@ copyright = f"2026, {config['project']['author']}"
 author = config["project"]["author"]
 release = config["project"]["version"]
 
+# layoutのバリデーション
+layout_type = config["pdf"]["layout"]
+if layout_type not in ("manual", "howto"):
+    raise ValueError(
+        f"Invalid layout_type '{layout_type}' in docs_config.toml. "
+        "Must be either 'manual' or 'howto'."
+    )
+
 sys.path.append(os.path.abspath("./extensions"))
 
 # -- General configuration ---------------------------------------------------
@@ -90,7 +98,7 @@ raw_latex_documents = [
         pdf_filename=latex_filename,
         title=project,
         author=author,
-        layout_type=config["pdf"]["layout"]
+        layout_type=layout_type
     )
 ]
 
