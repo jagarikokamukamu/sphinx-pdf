@@ -1,34 +1,40 @@
-# =============================================================================
-#  環境構築者用システム設定 (System Settings)
-# =============================================================================
+"""環境構築者用システム設定モジュール。
 
-# 1. システム環境設定
+このモジュールでは、Sphinxの拡張機能（プラグイン）、MyST-Parserの機能、
+HTML/LaTeX出力のテーマや内部スタイル調整用マクロなどを定義します。
+システム管理者やデザイナーが、環境全体の挙動やスタイルを変更する際に編集します。
+
+Attributes:
+    language (str): ドキュメントのシステム言語。
+    sphinx_extensions (list[str]): 有効化するSphinx拡張機能のリスト。
+    myst_features (list[str]): MyST-Parserで有効にする機能のリスト。
+    html_theme (str): HTML出力用のテーマスキン名。
+    latex_document_classes (dict[str, str]): layoutとLaTeX文書クラスのマッピング。
+    latex_preamble (str): LaTeXコンパイル時に注入するスタイル調整用プリアンブルマクロ。
+    sphinx_latex_setup (str): Sphinx固有のLaTeX用レイアウト微調整パラメータ。
+"""
+
 language = "ja"
 
-# 2. プラグイン（拡張機能）の有効化
 sphinx_extensions = [
     "myst_parser",
     "sphinx.ext.mathjax",
     "sphinx_chromium_svg",
 ]
 
-# MyST-Parser で有効にする記法機能
 myst_features = [
     "dollarmath",
     "amsmath",
     "colon_fence",
 ]
 
-# 3. HTML出力用の見た目テーマ設定
 html_theme = "alabaster"
 
-# 4. LaTeX用の詳細なシステム・スタイル設定
 latex_document_classes = {
     "manual": "jsbook",
     "howto": "jreport",
 }
 
-# LaTeXの出力スタイル（フォントマクロ等の調整）
 latex_preamble = r"""
 \usepackage[utf8]{inputenc}
 % 英語・日本語の明朝体マクロを強制的にゴシック体（サンセリフ）に割り当て
@@ -36,5 +42,4 @@ latex_preamble = r"""
 \let\mcdefault\gtdefault
 """
 
-# Sphinx固有のLaTeXレイアウト微調整
 sphinx_latex_setup = "verbatimwrapslines=true, verbatimwithframe=false"
