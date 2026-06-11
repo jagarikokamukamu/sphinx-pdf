@@ -3,14 +3,20 @@
 # For the full list of built-in configuration values, see the documentation:
 # https://www.sphinx-doc.org/en/master/usage/configuration.html
 
-# -- Project information -----------------------------------------------------
-project = "Sphinx Markdown PDF"
-copyright = "2026, jagar"
-author = "jagar"
-release = "0.1.0"
-
 import os
 import sys
+import tomllib
+
+# -- Project information -----------------------------------------------------
+# 共通設定ファイルの読み込み
+config_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../docs_config.toml"))
+with open(config_path, "rb") as f:
+    config = tomllib.load(f)
+
+project = config["project"]["title"]
+copyright = f"2026, {config['project']['author']}"
+author = config["project"]["author"]
+release = config["project"]["version"]
 
 sys.path.append(os.path.abspath("./extensions"))
 
@@ -73,14 +79,18 @@ class DocumentConfig(NamedTuple):
     author: str
     layout_type: Literal["manual", "howto"]
 
+# PDF出力ファイル名（拡張子を .tex に変換）
+pdf_filename = config["pdf"]["filename"]
+latex_filename = pdf_filename.replace(".pdf", ".tex")
+
 # 開発時は NamedTuple を使って型安全に定義
 raw_latex_documents = [
     DocumentConfig(
         source_index="index",
-        pdf_filename="custom_document_name.tex",
+        pdf_filename=latex_filename,
         title=project,
         author=author,
-        layout_type="manual"
+        layout_type=config["pdf"]["layout"]
     )
 ]
 

@@ -1,0 +1,8 @@
+[project]
+title = "Sphinx Markdown PDF"
+author = "jagar"
+version = "0.1.0"
+
+[pdf]
+filename = "custom_document_name.pdf"
+layout = "manual"
