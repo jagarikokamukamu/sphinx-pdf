@@ -62,3 +62,25 @@ latex_elements = {
 \let\mcdefault\gtdefault
 """,
 }
+
+# -- Options for PDF document output -----------------------------------------
+from typing import NamedTuple, Literal
+
+class DocumentConfig(NamedTuple):
+    source_index: str
+    pdf_filename: str
+    title: str
+    author: str
+    layout_type: Literal["manual", "howto"]
+
+latex_documents = [
+    DocumentConfig(
+        source_index="index",
+        pdf_filename="custom_document_name.tex",
+        title=project,
+        author=author,
+        layout_type="manual"
+    )
+]
+
+

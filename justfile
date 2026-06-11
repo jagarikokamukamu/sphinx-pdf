@@ -16,7 +16,7 @@ pdf:
     # 1. Sphinx で LaTeX 中間生成物と変換後の PDF 画像を出力
     sphinx-build -b latex {{source_dir}} {{build_dir}}/latex
     # 2. 生成された PDF 画像を使用して LaTeX をコンパイル
-    cd {{build_dir}}/latex && latexmk -r latexmkjarc -pdfdvi -dvi- -ps- 'sphinxmarkdownpdf.tex'
+    cd {{build_dir}}/latex && latexmk -r latexmkjarc -pdfdvi -dvi- -ps- *.tex
 
 # HTML ドキュメントをビルド
 html:
