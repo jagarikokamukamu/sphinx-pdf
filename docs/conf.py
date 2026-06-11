@@ -5,79 +5,44 @@
 
 import os
 import sys
-import tomllib
 
-# -- Project information -----------------------------------------------------
-# 共通設定ファイルの読み込み
-config_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../docs_config.toml"))
-with open(config_path, "rb") as f:
-    config = tomllib.load(f)
+# 読み込みパスの追加
+sys.path.append(os.path.abspath(".."))  # プロジェクトルート (document_settings用)
+sys.path.append(os.path.abspath("."))   # docs/ 直下 (system_settings用)
+sys.path.append(os.path.abspath("./extensions"))  # docs/extensions (独自拡張機能用)
 
-project = config["project"]["title"]
-copyright = f"2026, {config['project']['author']}"
-author = config["project"]["author"]
-release = config["project"]["version"]
+import document_settings
+import system_settings
 
-# layoutのバリデーション
-layout_type = config["pdf"]["layout"]
-if layout_type not in ("manual", "howto"):
-    raise ValueError(
-        f"Invalid layout_type '{layout_type}' in docs_config.toml. "
-        "Must be either 'manual' or 'howto'."
-    )
+# --- 1. 執筆者用設定の反映 ---
+project = document_settings.title
+author = document_settings.author
+copyright = f"2026, {document_settings.author}"
+release = document_settings.version
 
-sys.path.append(os.path.abspath("./extensions"))
+# --- 2. 環境構築者用設定の反映 ---
+language = system_settings.language
+extensions = system_settings.sphinx_extensions
+myst_enable_extensions = system_settings.myst_features
+html_theme = system_settings.html_theme
 
-# -- General configuration ---------------------------------------------------
-extensions = [
-    "myst_parser",  # Markdown サポート
-    "sphinx.ext.mathjax",  # 数式（MathJax）サポート
-    "sphinx_chromium_svg",  # Chromium を使用した SVG 変換
-]
-
-# MyST-Parser の拡張機能を有効化
-myst_enable_extensions = [
-    "dollarmath",  # $ や $$ による数式記述
-    "amsmath",  # LaTeX 数式環境（\begin{equation}等）
-    "colon_fence",  # コロンを使用したコードブロック
-]
-
+# --- 3. パス関連設定の自動マッピング ---
 templates_path = ["content/_templates"]
+html_static_path = ["content/_static"]
 exclude_patterns = []
 
-# 日本語設定
-language = "ja"
-
-# -- Options for HTML output -------------------------------------------------
-html_theme = "alabaster"
-html_static_path = ["content/_static"]
-
-# -- Options for LaTeX output ------------------------------------------------
-# 日本語PDFのビルドには uplatex エンジンを使用
+# --- 4. LaTeX詳細設定の自動組み立て ---
 latex_engine = "uplatex"
-
-# 日本語向けのドキュメントクラス設定
-latex_docclass = {
-    "manual": "jsbook",
-    "howto": "jreport",
-}
-
-# LaTeX 生成時の各種パラメータ設定
+latex_docclass = system_settings.latex_document_classes
 latex_elements = {
-    'sphinxsetup': 'verbatimwrapslines=true, verbatimwithframe=false',
-    "papersize": "a4paper",
-    "pointsize": "10pt",
-    # jsbook クラスに uplatex オプションを渡してエラーを回避
+    "sphinxsetup": system_settings.sphinx_latex_setup,
+    "papersize": document_settings.paper_size,  # 執筆者設定から自動反映
+    "pointsize": document_settings.font_size,   # 執筆者設定から自動反映
     "extraclassoptions": "uplatex",
-    "preamble": r"""
-\usepackage[utf8]{inputenc}
-% 英語・日本語の明朝体マクロを強制的にゴシック体（サンセリフ）に割り当て
-\let\rmdefault\sfdefault
-\let\mcdefault\gtdefault
-""",
+    "preamble": system_settings.latex_preamble,
 }
 
-# -- Options for PDF document output -----------------------------------------
+# --- 5. 最終PDF成果物の設定マッピング ---
 from typing import NamedTuple, Literal
 
 class DocumentConfig(NamedTuple):
@@ -87,11 +52,17 @@ class DocumentConfig(NamedTuple):
     author: str
     layout_type: Literal["manual", "howto"]
 
-# PDF出力ファイル名（拡張子を .tex に変換）
-pdf_filename = config["pdf"]["filename"]
+# layoutのバリデーション
+layout_type = document_settings.layout
+if layout_type not in ("manual", "howto"):
+    raise ValueError(
+        f"Invalid layout '{layout_type}' in document_settings.py. "
+        "Must be either 'manual' or 'howto'."
+    )
+
+pdf_filename = document_settings.pdf_filename
 latex_filename = pdf_filename.replace(".pdf", ".tex")
 
-# 開発時は NamedTuple を使って型安全に定義
 raw_latex_documents = [
     DocumentConfig(
         source_index="index",
@@ -101,8 +72,4 @@ raw_latex_documents = [
         layout_type=layout_type
     )
 ]
-
-# Sphinx (pickle) のシリアライズエラーを回避するため、純粋なタプルのリストに変換して設定
 latex_documents = [tuple(doc) for doc in raw_latex_documents]
-
-

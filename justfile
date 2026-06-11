@@ -4,8 +4,8 @@ source_dir := "docs/content"
 config_dir := "docs"
 
 # 設定ファイルからPDFファイル名とLaTeX用ファイル名を動的に取得
-pdf_filename := shell("python -c 'import tomllib; print(tomllib.load(open(\"docs_config.toml\", \"rb\"))[\"pdf\"][\"filename\"])'")
-latex_filename := shell("python -c 'import tomllib; name=tomllib.load(open(\"docs_config.toml\", \"rb\"))[\"pdf\"][\"filename\"]; print(name.replace(\".pdf\", \".tex\"))'")
+pdf_filename := shell("python -c 'import document_settings; print(document_settings.pdf_filename)'")
+latex_filename := shell("python -c 'import document_settings; name=document_settings.pdf_filename; print(name.replace(\".pdf\", \".tex\"))'")
 
 # ロケールエラーを回避するための環境変数設定
 export LANG := "C.UTF-8"
