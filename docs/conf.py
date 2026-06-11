@@ -12,7 +12,7 @@ release = "0.1.0"
 import os
 import sys
 
-sys.path.append(os.path.abspath("./_ext"))
+sys.path.append(os.path.abspath("./extensions"))
 
 # -- General configuration ---------------------------------------------------
 extensions = [
@@ -28,7 +28,7 @@ myst_enable_extensions = [
     "colon_fence",  # コロンを使用したコードブロック
 ]
 
-templates_path = ["_templates"]
+templates_path = ["content/_templates"]
 exclude_patterns = []
 
 # 日本語設定
@@ -36,7 +36,7 @@ language = "ja"
 
 # -- Options for HTML output -------------------------------------------------
 html_theme = "alabaster"
-html_static_path = ["_static"]
+html_static_path = ["content/_static"]
 
 # -- Options for LaTeX output ------------------------------------------------
 # 日本語PDFのビルドには uplatex エンジンを使用
@@ -73,7 +73,8 @@ class DocumentConfig(NamedTuple):
     author: str
     layout_type: Literal["manual", "howto"]
 
-latex_documents = [
+# 開発時は NamedTuple を使って型安全に定義
+raw_latex_documents = [
     DocumentConfig(
         source_index="index",
         pdf_filename="custom_document_name.tex",
@@ -82,5 +83,8 @@ latex_documents = [
         layout_type="manual"
     )
 ]
+
+# Sphinx (pickle) のシリアライズエラーを回避するため、純粋なタプルのリストに変換して設定
+latex_documents = [tuple(doc) for doc in raw_latex_documents]
 
 

@@ -1,6 +1,7 @@
 # Sphinx ビルド用のディレクトリ定義
 build_dir := "docs/build"
-source_dir := "docs/source"
+source_dir := "docs/content"
+config_dir := "docs"
 
 # ロケールエラーを回避するための環境変数設定
 export LANG := "C.UTF-8"
@@ -14,13 +15,13 @@ default:
 # PDF ドキュメントをビルド
 pdf:
     # 1. Sphinx で LaTeX 中間生成物と変換後の PDF 画像を出力
-    sphinx-build -b latex {{source_dir}} {{build_dir}}/latex
+    sphinx-build -c {{config_dir}} -b latex {{source_dir}} {{build_dir}}/latex
     # 2. 生成された PDF 画像を使用して LaTeX をコンパイル
     cd {{build_dir}}/latex && latexmk -r latexmkjarc -pdfdvi -dvi- -ps- *.tex
 
 # HTML ドキュメントをビルド
 html:
-    sphinx-build -M singlehtml {{source_dir}} {{build_dir}}
+    sphinx-build -c {{config_dir}} -M singlehtml {{source_dir}} {{build_dir}}
 
 # PDF および HTML の両方をビルド
 all: pdf html
