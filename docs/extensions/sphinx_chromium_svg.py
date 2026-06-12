@@ -9,6 +9,8 @@ import os
 import re
 import subprocess
 import xml.etree.ElementTree as ET
+import tempfile
+import uuid
 from sphinx.transforms.post_transforms.images import ImageConverter
 from sphinx.util import logging
 
@@ -76,42 +78,73 @@ class ChromiumSvgConverter(ImageConverter):
             bool: 変換が成功した場合は True、失敗した場合は False。
         """
         w, h = self._get_svg_size(_from)
-        temp_svg_path = _from + ".temp.svg"
         
-        try:
-            with open(_from, 'r', encoding='utf-8') as f:
-                content = f.read()
+        max_retries = 3
+        for attempt in range(1, max_retries + 1):
+            # ロック競合を防ぐため、変換ごとに一意の一時ディレクトリと一時SVGファイルを作成
+            with tempfile.TemporaryDirectory() as temp_dir:
+                temp_svg_filename = f"{uuid.uuid4().hex}_{os.path.basename(_from)}"
+                temp_svg_path = os.path.join(temp_dir, temp_svg_filename)
                 
-            # 余白なしで画像サイズピッタリに PDF を印刷するための CSS スタイル
-            page_style = f"\n<style>@page {{ size: {w}px {h}px; margin: 0; }} body {{ margin: 0; padding: 0; }}</style>\n"
-            
-            if "</svg>" in content:
-                modified_content = content.replace("</svg>", f"{page_style}</svg>")
-            else:
-                modified_content = content + page_style
-                
-            with open(temp_svg_path, 'w', encoding='utf-8') as f:
-                f.write(modified_content)
-                
-            cmd = [
-                "chromium",
-                "--headless",
-                "--disable-gpu",
-                "--no-sandbox",
-                f"--print-to-pdf={_to}",
-                "--no-pdf-header-footer",
-                temp_svg_path
-            ]
-            
-            subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            logger.info(f"Chromium SVG: 変換が完了しました: {_from} -> {_to}")
-            return True
-        except Exception as e:
-            logger.error(f"Chromium SVG: {_from} の変換中にエラーが発生しました: {e}")
-            return False
-        finally:
-            if os.path.exists(temp_svg_path):
-                os.remove(temp_svg_path)
+                try:
+                    with open(_from, 'r', encoding='utf-8') as f:
+                        content = f.read()
+                        
+                    # 余白なしで画像サイズピッタリに PDF を印刷するための CSS スタイル
+                    page_style = f"\n<style>@page {{ size: {w}px {h}px; margin: 0; }} body {{ margin: 0; padding: 0; }}</style>\n"
+                    
+                    if "</svg>" in content:
+                        modified_content = content.replace("</svg>", f"{page_style}</svg>")
+                    else:
+                        modified_content = content + page_style
+                        
+                    with open(temp_svg_path, 'w', encoding='utf-8') as f:
+                        f.write(modified_content)
+                        
+                    cmd = [
+                        "chromium",
+                        "--headless",
+                        "--disable-gpu",
+                        "--no-sandbox",
+                        f"--print-to-pdf={_to}",
+                        "--no-pdf-header-footer",
+                        f"--user-data-dir={temp_dir}",
+                        "--disable-dev-shm-usage",
+                        "--disable-extensions",
+                        "--no-first-run",
+                        "--mute-audio",
+                        "--disable-crash-reporter",
+                        "--no-zygote",
+                        temp_svg_path
+                    ]
+                    
+                    res = subprocess.run(
+                        cmd,
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.PIPE,
+                        text=True,
+                        timeout=30
+                    )
+                    
+                    if res.returncode == 0:
+                        if attempt > 1:
+                            logger.info(f"Chromium SVG: 変換が完了しました（試行 {attempt}/{max_retries}）: {_from} -> {_to}")
+                        else:
+                            logger.info(f"Chromium SVG: 変換が完了しました: {_from} -> {_to}")
+                        return True
+                    
+                    logger.warning(
+                        f"Chromium SVG: {_from} の変換に失敗しました（試行 {attempt}/{max_retries}、コード: {res.returncode}）。\n"
+                        f"stdout: {res.stdout}\n"
+                        f"stderr: {res.stderr}"
+                    )
+                except subprocess.TimeoutExpired as te:
+                    logger.warning(f"Chromium SVG: {_from} の変換処理がタイムアウトしました（試行 {attempt}/{max_retries}、30秒）: {te}")
+                except Exception as e:
+                    logger.warning(f"Chromium SVG: {_from} の変換中に例外が発生しました（試行 {attempt}/{max_retries}）: {e}")
+                    
+        logger.error(f"Chromium SVG: {_from} の変換に最終的に失敗しました（最大試行回数 {max_retries} に達しました）。")
+        return False
 
 def setup(app):
     """Sphinx 拡張機能の初期化処理。"""
